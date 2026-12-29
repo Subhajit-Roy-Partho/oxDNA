@@ -1,0 +1,9 @@
+{
+order_parameter = bond
+name = stemA
+pair1 = 0, 15
+pair2 = 1, 14
+pair3 = 2, 13
+pair4 = 3, 12
+pair5 = 4, 11
+}

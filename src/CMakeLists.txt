@@ -361,6 +361,23 @@ ENDIF(CUDA)
 
 ADD_EXECUTABLE(confGenerator ${confGenerator_SOURCES})
 
+# oxDNA_msm: Markov state models from many short runs and the adaptive sampling driver (no Python at run time)
+SET(oxDNA_msm_SOURCES
+	oxDNA_msm.cpp
+	MSM/Adaptive.cpp
+	MSM/Features.cpp
+	MSM/KMeans.cpp
+	MSM/LinearAlgebra.cpp
+	MSM/Markov.cpp
+	MSM/MSMTool.cpp
+	MSM/SelfTest.cpp
+	MSM/TPT.cpp
+	MSM/Validation.cpp
+)
+FIND_PACKAGE(Threads REQUIRED)
+ADD_EXECUTABLE(oxDNA_msm ${oxDNA_msm_SOURCES})
+ADD_CUSTOM_TARGET(test_msm COMMAND oxDNA_msm --selftest DEPENDS oxDNA_msm COMMENT "oxDNA_msm known-answer tests")
+
 IF(MPI)
 	target_link_libraries(${lib_name} PRIVATE ${CMAKE_DL_LIBS} ${MPI_LIBRARIES})
 ELSE()
@@ -376,6 +393,7 @@ endif()
 target_link_libraries(${exe_name} PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(DNAnalysis PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(confGenerator PRIVATE ${lib_name} tinyexpr)
+target_link_libraries(oxDNA_msm PRIVATE ${lib_name} tinyexpr Threads::Threads)
 
 # we add these executable as dependencies for the test targets
 ADD_DEPENDENCIES(test_run ${exe_name} DNAnalysis confGenerator)

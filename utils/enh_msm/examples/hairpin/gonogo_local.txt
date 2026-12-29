@@ -1,0 +1,4 @@
+G3 hb_list vs geometric count: n=1200 pearson=0.994 exact=0.91 max|diff|=3.0; e2e engine vs python max|diff|=5.0e-05
+G6 folded-only (T=310,325,335; one side): ok=False codes=['set_unvisited', 'few_crossings'] expected_ok=False -> PASS
+G6 two sides, no crossing (folded_T335 + unfolded_T335): ok=False codes=['disconnected', 'few_crossings'] expected_ok=False -> PASS
+G6 two sides, one melting + one folding event (folded_T345, unfolded_T310): too few crossings for an MSM: ok=False codes=['few_crossings'] expected_ok=False -> PASS

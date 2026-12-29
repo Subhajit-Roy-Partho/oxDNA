@@ -1,0 +1,48 @@
+sim_type = MD
+backend = CPU
+backend_precision = double
+interaction_type = DNA2
+salt_concentration = 0.5
+seed = @SEED@
+steps = @STEPS@
+newtonian_steps = 103
+diff_coeff = 2.50
+thermostat = john
+T = @TEMP@
+dt = 0.003
+verlet_skin = 0.5
+list_type = verlet
+ensemble = nvt
+topology = initial.top
+conf_file = @CONF@
+lastconf_file = last_conf.dat
+trajectory_file = trajectory.dat
+refresh_vel = 1
+restart_step_counter = 1
+no_stdout_energy = 1
+energy_file = energy.dat
+print_energy_every = @PRINT@
+print_conf_interval = @PRINT@
+log_file = log.dat
+time_scale = linear
+data_output_1 = {
+	print_every = @PRINT@
+	name = obs.dat
+	col_1 = {
+		type = step
+	}
+	col_2 = {
+		type = hb_list
+		order_parameters_file = op_stem.txt
+		only_count = true
+	}
+	col_3 = {
+		type = distance
+		particle_1 = 0
+		particle_2 = 17
+		PBC = false
+	}
+	col_4 = {
+		type = potential_energy
+	}
+}
