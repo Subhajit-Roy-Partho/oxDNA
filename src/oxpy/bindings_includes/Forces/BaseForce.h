@@ -16,6 +16,7 @@
 #include "LT2DCOMTrap.h"
 #include "LTCoordination.h"
 #include "MovingTrap.h"
+#include "MutualTrap.h"
 #include "RepulsiveSphere.h"
 
 #include <Forces/BaseForce.h>
@@ -193,6 +194,7 @@ Returns
 	export_LT2DCOMTrap(sub_m);
 	export_LTCoordination(sub_m);
 	export_MovingTrap(sub_m);
+	export_MutualTrap(sub_m);
 	export_RepulsiveSphere(sub_m);
 }
 

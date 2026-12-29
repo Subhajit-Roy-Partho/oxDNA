@@ -215,6 +215,7 @@ SET(common_SOURCES
 	Utilities/LR_vector.cpp
 	Utilities/LR_matrix.cpp
 	Utilities/Utils.cpp
+	Utilities/UmbrellaExchange.cpp
 	Utilities/ANMTopology.cpp
 	Utilities/oxDNAException.cpp
 	Utilities/Logger.cpp
@@ -256,6 +257,7 @@ IF(MPI)
 	LIST(APPEND common_SOURCES
 		Backends/PT_VMMC_CPUBackend.cpp
 		Managers/ParallelManager.cpp
+		Managers/UmbrellaExchangeManager.cpp
 	)
 	
 	SET(oxDNA_SOURCES
@@ -361,6 +363,15 @@ ENDIF(CUDA)
 
 ADD_EXECUTABLE(confGenerator ${confGenerator_SOURCES})
 
+# unit tests of the umbrella-exchange rules (no MPI needed): `make test_umbrex`
+ADD_EXECUTABLE(umbrex_selftest ${CMAKE_CURRENT_SOURCE_DIR}/../test/UMBREX/umbrex_selftest.cpp)
+add_custom_target(test_umbrex COMMAND umbrex_selftest DEPENDS umbrex_selftest)
+
+# replica-exchange umbrella sampling, one MPI rank per window (needs -DMPI=ON; CPU or CUDA MD backends): `mpirun -n <windows> oxDNA_umbrex input`
+IF(MPI)
+	ADD_EXECUTABLE(oxDNA_umbrex oxDNA_umbrex.cpp)
+endif()
+
 IF(MPI)
 	target_link_libraries(${lib_name} PRIVATE ${CMAKE_DL_LIBS} ${MPI_LIBRARIES})
 ELSE()
@@ -376,6 +387,14 @@ endif()
 target_link_libraries(${exe_name} PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(DNAnalysis PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(confGenerator PRIVATE ${lib_name} tinyexpr)
+target_include_directories(umbrex_selftest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(umbrex_selftest PRIVATE ${lib_name} tinyexpr)
+IF(MPI)
+	target_link_libraries(oxDNA_umbrex PRIVATE ${lib_name} tinyexpr ${MPI_LIBRARIES})
+	IF(CUDA)
+		target_link_libraries(oxDNA_umbrex PRIVATE CUDA::cudart)
+	ENDIF()
+ENDIF()
 
 # we add these executable as dependencies for the test targets
 ADD_DEPENDENCIES(test_run ${exe_name} DNAnalysis confGenerator)

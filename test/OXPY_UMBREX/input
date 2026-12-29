@@ -1,0 +1,24 @@
+backend = CPU
+sim_type = MD
+steps = 1e6
+newtonian_steps = 103
+diff_coeff = 2.50
+thermostat = john
+T = 300K
+dt = 0.003
+verlet_skin = 0.05
+seed = 20261228
+
+topology = ssdna15.top
+conf_file = init.dat
+trajectory_file = /dev/null
+refresh_vel = true
+no_stdout_energy = true
+restart_step_counter = true
+energy_file = energy.dat
+lastconf_file = last_conf.dat
+print_conf_interval = 1e9
+print_energy_every = 1e5
+time_scale = linear
+external_forces = true
+external_forces_file = trap_forces.dat

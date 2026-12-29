@@ -16,6 +16,7 @@ This submodule contains the Python bindings for the external forces.
     LTCOMTrap
     LT2DCOMTrap
     MovingTrap
+    MutualTrap
     
 .. autoclass:: BaseForce
 
@@ -24,6 +25,8 @@ This submodule contains the Python bindings for the external forces.
 .. autoclass:: LT2DCOMTrap
 
 .. autoclass:: MovingTrap
+
+.. autoclass:: MutualTrap
 
 .. autoclass:: RepulsiveSphere
 

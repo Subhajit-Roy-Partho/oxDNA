@@ -28,6 +28,11 @@ public:
 
 	std::tuple<std::vector<int>, std::string> init(input_file &inp) override;
 
+	/// index of the particle the force acts on (read only, used by the oxpy bindings)
+	int particle_id() const {
+		return _particle;
+	}
+
 	virtual LR_vector force(llint step, LR_vector &pos);
 	virtual number potential(llint step, LR_vector &pos);
 

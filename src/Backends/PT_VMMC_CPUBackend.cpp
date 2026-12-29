@@ -150,13 +150,13 @@ void PT_VMMC_CPUBackend::init() {
 	sprintf(extra, "%d", _my_mpi_id);
 
 	if(_reload_hist) {
-		strcat(_init_hist_file, extra);
+		_init_hist_file += extra;
 	}
 
 	// common weights file? if so, we have a single file
 	if(_have_us) {
-		strcat(_last_hist_file, extra);
-		strcat(_traj_hist_file, extra);
+		_last_hist_file += extra;
+		_traj_hist_file += extra;
 
 		sprintf(_irresp_weights_file, "%s", _weights_file);
 

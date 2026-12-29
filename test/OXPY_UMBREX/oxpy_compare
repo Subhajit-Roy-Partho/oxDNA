@@ -1,0 +1,2 @@
+FileExists::offsets.dat::True
+ColumnAverage::offsets.dat::1::0.03::0.07
