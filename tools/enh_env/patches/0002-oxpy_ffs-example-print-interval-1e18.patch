@@ -1,0 +1,43 @@
+diff --git a/examples/OXPY_FFS/scripts/ffs_flux.py b/examples/OXPY_FFS/scripts/ffs_flux.py
+index 76dc47c7..4a5ae3a8 100644
+--- a/examples/OXPY_FFS/scripts/ffs_flux.py
++++ b/examples/OXPY_FFS/scripts/ffs_flux.py
+@@ -28,8 +28,8 @@ def _run_one_flux_restart(idx, ctrl, rng, model):
+     with oxpy.Context():
+         my_input = oxpy.InputFile()
+         my_input.init_from_filename(input_filename)
+-        my_input["print_conf_interval"] = "1e20"
+-        my_input["print_energy_every"] = "1e20"
++        my_input["print_conf_interval"] = "1e18"
++        my_input["print_energy_every"] = "1e18"
+         for key in list(my_input.keys()):
+             if "data_output" in key:
+                 del my_input[key]
+diff --git a/examples/OXPY_FFS/scripts/ffs_shoot.py b/examples/OXPY_FFS/scripts/ffs_shoot.py
+index 61cd1b4e..7f9d1e40 100644
+--- a/examples/OXPY_FFS/scripts/ffs_shoot.py
++++ b/examples/OXPY_FFS/scripts/ffs_shoot.py
+@@ -29,8 +29,8 @@ def _run_one_shoot_attempt(attempt_id, idx, ctrl, rng, model):
+     with oxpy.Context():
+         my_input = oxpy.InputFile()
+         my_input.init_from_filename(input_filename)
+-        my_input["print_conf_interval"] = "1e20"
+-        my_input["print_energy_every"] = "1e20"
++        my_input["print_conf_interval"] = "1e18"
++        my_input["print_energy_every"] = "1e18"
+         for key in list(my_input.keys()):
+             if "data_output" in key:
+                 del my_input[key]
+diff --git a/examples/OXPY_FFS/scripts/ffs_utils.py b/examples/OXPY_FFS/scripts/ffs_utils.py
+index 4f38ba7b..ac3235cd 100644
+--- a/examples/OXPY_FFS/scripts/ffs_utils.py
++++ b/examples/OXPY_FFS/scripts/ffs_utils.py
+@@ -157,7 +157,7 @@ class Options(dict):
+         "success_metadata_file": "success_metadata.jsonl",
+         "conf_obs_string": """{
+   name = /dev/null
+-  print_every = 1e20
++  print_every = 1e18
+   only_last = true
+   col_1 = {
+     type = Configuration
