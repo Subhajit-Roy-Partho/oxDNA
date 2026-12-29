@@ -45,6 +45,7 @@ Please cite these publications for any work that uses the oxDNA simulation packa
    observables.md
    umbrella_sampling.md
    ffs.md
+   ffs_tool.md
    events.md
    tests.md
 ```

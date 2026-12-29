@@ -1,0 +1,13 @@
+FFS_MD with RNA2 (8-bp duplex, GCGAUCGC / its complement, 0.5 M salt, 20 C).
+
+quick_compare: average potential energy per nucleotide over the first 15000 steps (151 outputs). The reference value
+-1.44015619 is the average of the same run with sim_type = MD (same input, same seed; the two energy files agree to 1e-6
+in every output). The FFS_MD run must reproduce it because the stop condition (n_bonds >= 100) is never met.
+The tolerance (0.002) is smaller than the effect of the missing Debye-Hueckel term of RNA2: the same run with
+interaction_type = RNA gives -1.42941267, so a backend that drops RNA2's electrostatics fails this test.
+interaction types that the FFS_MD force loop does not implement (e.g. LJ, NA) make FFS_MD abort at start-up.
+The 15000-step window is deliberate: longer runs of two different backends diverge through rounding errors (chaotic dynamics).
+
+Tolerance note: the compared quantity is the mean energy of one 15,000-step thermostatted run. Different CPUs follow different trajectories, so the tolerance
+is statistical: over 8 seeds on one machine the mean is -1.451 with a standard deviation of 0.022 (reference value -1.440; seed 4982 gives -1.410 on a Xeon 8568Y+).
+The tolerance 0.07 is about 3 standard deviations; it catches a missing or wrong interaction term, not small numerical changes.

@@ -1,0 +1,43 @@
+####  PROGRAM PARAMETERS  ####
+backend = CPU
+#debug = 1
+seed = 4982
+
+####    SIM PARAMETERS    ####
+sim_type = FFS_MD
+steps = 15000
+newtonian_steps = 103
+diff_coeff = 2.50
+thermostat = john
+
+T = 20C
+dt = 0.005
+verlet_skin = 0.05
+
+####   INTERACTION (RNA2)   ####
+interaction_type = RNA2
+salt_concentration = 0.5
+use_average_seq = true
+seq_dep_file = ../../../rna_sequence_dependent_parameters.txt
+
+####     FFS PARAMETERS   ####
+# The stopping condition cannot be satisfied by this system, so the run never
+# terminates early and reproduces the equivalent sim_type = MD run (see README).
+# With interaction_type = RNA2 the FFS backend has to add the Debye-Hueckel term
+# of RNA2 to the non-bonded energy.
+order_parameters_file = op.txt
+ffs_file = conditions.txt
+
+####    INPUT / OUTPUT    ####
+topology = dsrna8.top
+conf_file = init.dat
+trajectory_file = trajectory.dat
+refresh_vel = 1
+log_file = log.dat
+no_stdout_energy = 1
+restart_step_counter = 1
+energy_file = energy.dat
+print_conf_interval = 1e5
+print_energy_every = 100
+time_scale = linear
+external_forces = 0

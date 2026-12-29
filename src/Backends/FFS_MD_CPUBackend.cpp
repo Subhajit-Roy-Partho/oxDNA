@@ -204,6 +204,20 @@ void FFS_MD_CPUBackend::get_settings(input_file &inp) {
 	MD_CPUBackend::get_settings(inp);
 	getInputString(&inp, "order_parameters_file", _order_parameters_file, 1);
 	getInputString(&inp, "ffs_file", _ffs_file, 1);
+
+	// The force loop of this backend re-implements the non-bonded part of the DNA/RNA family of
+	// interactions term by term (see pair_interaction_nonbonded_DNA_with_op). For any other
+	// interaction it would silently leave out terms, so refuse them instead.
+	std::string inter_type("DNA");
+	getInputString(&inp, "interaction_type", inter_type, 0);
+	static const char *supported[] = {"DNA", "DNA_nomesh", "DNA2", "DNA2_nomesh", "DNA3", "DNA3_nomesh", "RNA", "RNA2"};
+	bool is_supported = false;
+	for(auto name : supported) {
+		if(inter_type == name) is_supported = true;
+	}
+	if(!is_supported) {
+		throw oxDNAException("sim_type = FFS_MD does not support interaction_type = %s: its force loop only contains the non-bonded terms of DNA, DNA2, DNA3, RNA and RNA2 (and the _nomesh variants of the DNA ones). Aborting", inter_type.c_str());
+	}
 }
 
 number FFS_MD_CPUBackend::pair_interaction_nonbonded_DNA_with_op(BaseParticle *p, BaseParticle *q, bool compute_r, bool update_forces) {

@@ -377,6 +377,37 @@ target_link_libraries(${exe_name} PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(DNAnalysis PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(confGenerator PRIVATE ${lib_name} tinyexpr)
 
+# oxDNA_ffs: forward flux sampling driver (see docs/source/ffs_tool.md). It only uses the common library, so it is
+# compiled and linked here and nothing of the existing targets changes.
+SET(ffs_SOURCES
+	oxDNA_ffs.cpp
+	FFS/FFSJson.cpp
+	FFS/FFSCommon.cpp
+	FFS/FFSStats.cpp
+	FFS/FFSToyEngine.cpp
+	FFS/FFSOxdnaEngine.cpp
+	FFS/FFSAlgorithms.cpp
+	FFS/FFSFarm.cpp
+	FFS/FFSDriver.cpp
+)
+ADD_EXECUTABLE(oxDNA_ffs ${ffs_SOURCES})
+# the library is built with -ffast-math, which would remove the NaN and infinity handling of the estimators and of the JSON writer
+target_compile_options(oxDNA_ffs PRIVATE -fno-fast-math)
+target_link_libraries(oxDNA_ffs PRIVATE ${lib_name} tinyexpr)
+IF(CUDA AND NOT CMAKE_VERSION VERSION_LESS 3.18)
+	target_link_libraries(oxDNA_ffs PRIVATE CUDA::cudart)
+ENDIF()
+
+# `make test_ffs` runs the tests of oxDNA_ffs (exact lattice toy with negative controls, and the oxDNA engine against the
+# oxDNA binary); they only need a Python 3 interpreter with the standard library
+add_custom_target(test_ffs
+	COMMAND ${CMAKE_COMMAND} -E env OXDNA_FFS_BIN=$<TARGET_FILE:oxDNA_ffs> OXDNA_BIN=$<TARGET_FILE:${exe_name}> python3 ${CMAKE_SOURCE_DIR}/test/FFS/test_oxDNA_ffs.py
+	COMMAND ${CMAKE_COMMAND} -E env OXDNA_FFS_BIN=$<TARGET_FILE:oxDNA_ffs> OXDNA_BIN=$<TARGET_FILE:${exe_name}> python3 ${CMAKE_SOURCE_DIR}/test/FFS/test_oxDNA_ffs_engine.py
+	DEPENDS oxDNA_ffs ${exe_name}
+	WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/test/FFS
+	COMMENT "Running the oxDNA_ffs tests" VERBATIM
+)
+
 # we add these executable as dependencies for the test targets
 ADD_DEPENDENCIES(test_run ${exe_name} DNAnalysis confGenerator)
 ADD_DEPENDENCIES(test_quick ${exe_name} DNAnalysis confGenerator)
