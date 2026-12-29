@@ -20,6 +20,8 @@ oxDNA, oxpy and oat tests can all be run with
 make test
 ```
 
+The unit tests of the standalone [`oxDNA_diag`](oxDNA_diag.md) tool (agreement with a Python reference, negative controls) are run with `make test_diag`; they take a few seconds and do not need the simulation engine.
+
 `test_quick` takes about 5.5 minutes to run (MacOS 26.6, M1 pro chip, 32 GB mem, Nov 2026).
 
 ## CUDA tests

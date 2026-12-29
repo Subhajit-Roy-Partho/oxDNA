@@ -377,6 +377,39 @@ target_link_libraries(${exe_name} PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(DNAnalysis PRIVATE ${lib_name} tinyexpr)
 target_link_libraries(confGenerator PRIVATE ${lib_name} tinyexpr)
 
+# ---- oxDNA_diag: standalone equilibrium diagnostics (src/Diag).  It does not use the simulation library, needs no
+# Python at run time, and is compiled WITHOUT -ffast-math because it relies on NaN/inf semantics.
+find_package(Threads REQUIRED)
+set(diag_SOURCES
+	Diag/util.cpp
+	Diag/timeseries.cpp
+	Diag/freeenergy.cpp
+	Diag/exchange.cpp
+	Diag/markov.cpp
+	Diag/committor.cpp
+	Diag/gates.cpp
+	Diag/assess.cpp
+	Diag/toy.cpp
+	Diag/io.cpp
+)
+add_library(oxdna_diag_lib STATIC ${diag_SOURCES})
+target_compile_options(oxdna_diag_lib PRIVATE -fno-fast-math)
+target_link_libraries(oxdna_diag_lib PUBLIC Threads::Threads)
+add_executable(oxDNA_diag Diag/oxDNA_diag.cpp)
+target_compile_options(oxDNA_diag PRIVATE -fno-fast-math)
+target_link_libraries(oxDNA_diag PRIVATE oxdna_diag_lib)
+add_executable(oxDNA_diag_test ${CMAKE_SOURCE_DIR}/test/Diag/test_diag.cpp)
+target_compile_options(oxDNA_diag_test PRIVATE -fno-fast-math)
+target_link_libraries(oxDNA_diag_test PRIVATE oxdna_diag_lib)
+# `make test_diag` builds and runs the unit tests of the tool (agreement with the Python reference, negative controls)
+add_custom_target(test_diag
+	COMMAND ${PROJECT_BINARY_DIR}/bin/oxDNA_diag_test ${CMAKE_SOURCE_DIR}/test/Diag/reference
+	COMMAND ${CMAKE_SOURCE_DIR}/test/Diag/run_cli_tests.sh ${PROJECT_BINARY_DIR}/bin/oxDNA_diag
+	DEPENDS oxDNA_diag_test oxDNA_diag
+	WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/test/Diag
+	COMMENT "Running oxDNA_diag unit tests" VERBATIM
+)
+
 # we add these executable as dependencies for the test targets
 ADD_DEPENDENCIES(test_run ${exe_name} DNAnalysis confGenerator)
 ADD_DEPENDENCIES(test_quick ${exe_name} DNAnalysis confGenerator)
