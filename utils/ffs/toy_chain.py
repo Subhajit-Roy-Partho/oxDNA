@@ -171,6 +171,24 @@ class ToyChain(Engine):
             nus.append(got / got.sum())
         return {"flux": flux, "P": Ps, "rate": flux * float(np.prod(Ps)), "nu": [v.tolist() for v in nus]}
 
+    def exact_restart_ffs(self, x_start, y_start=0):
+        """The restart scheme of examples/OXPY_FFS: flux = 1 / mean first-passage time to L0 from one start state (restarted
+        after every crossing), stage probabilities carried from that first-arrival distribution, failure = A."""
+        mA = self._mask(self.conds["A"])
+        mL = [self._mask(self.conds["L%d" % i]) for i in range(len(self.levels))]
+        HF, tF = self._absorb(None, [mL[0]])
+        s = self.idx(x_start, y_start)
+        nu = np.array([HF[s, self.idx(self.levels[0], b)] for b in range(2)])
+        flux = 1.0 / float(tF[s])
+        Ps = []
+        for i in range(len(self.levels) - 1):
+            H, _ = self._absorb(None, [mL[i + 1], mA])
+            got = nu @ np.array([[H[self.idx(self.levels[i], a), self.idx(self.levels[i + 1], b)] for b in range(2)]
+                                 for a in range(2)])
+            Ps.append(float(got.sum()))
+            nu = got / got.sum()
+        return {"flux": flux, "P": Ps, "rate": flux * float(np.prod(Ps))}
+
     def k_qsd(self):
         """Physical rate of leaving the A well: 1 - (leading eigenvalue of the chain with the final state absorbing).
         Independent of the FFS construction; ``exact_ffs()['rate']`` must agree with it to the order of the B-return time."""

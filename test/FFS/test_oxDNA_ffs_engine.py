@@ -220,6 +220,20 @@ ffs_cond_L1 = n_bonds <= 4
         self.assertTrue(any(f.startswith("flux_w0_cross") for f in stored))
         self.assertEqual(read_conf(os.path.join(d, "store", "rep0", [f for f in stored if f.startswith("flux_w0_cross")][0]))[1], [20.0, 20.0, 20.0])
 
+    def test_stage_trials_keep_velocities_by_default(self):
+        extra = ("ffs_cond_A = n_bonds <= 5\nffs_cond_L0 = n_bonds >= 6\nffs_cond_L1 = n_bonds >= 7\n"
+                 "ffs_stage_trials = 20\nffs_flux_cycles = 4\nffs_flux_warmup_steps = 100000\nffs_flux_leg_steps = 1000000\n"
+                 "ffs_flux_max_total_steps = 20000000\nffs_stage_max_steps = 200000")
+
+        def trials(name, more):
+            self._tool("flux", "stages", extra=extra + more, name=name)
+            with open(os.path.join(self.dir, name + "_work", "stage_r0_s0.jsonl")) as fh:
+                return sorted((r["t"], r["c"], r["outcome"], r["steps"]) for r in map(json.loads, fh))
+
+        default = trials("veldef", "")
+        self.assertEqual(default, trials("velkeep", "\nffs_refresh_velocities = 0"))
+        self.assertNotEqual(default, trials("velnew", "\nffs_refresh_velocities = 1"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

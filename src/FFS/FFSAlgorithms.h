@@ -55,7 +55,7 @@ std::vector<Json> run_flux_walker(Engine &engine, const Ladder &ladder, const Js
 std::vector<Json> run_flux_restart(Engine &engine, const Ladder &ladder, const Json &start, int rep, int walker, const FluxParameters &fp, const std::string &workdir, long long seed0, RecordSink &sink);
 
 /// One trial of stage i from the pool; returns the record that is also emitted to the sink.
-Json run_stage_trial(Engine &engine, const Ladder &ladder, int stage, const std::vector<Json> &pool, int rep, int trial, long long seed0, long long max_steps, RecordSink &sink);
+Json run_stage_trial(Engine &engine, const Ladder &ladder, int stage, const std::vector<Json> &pool, int rep, int trial, long long seed0, long long max_steps, RecordSink &sink, bool refresh_velocities = false);
 
 /// The configurations (indices into the pool) used by the committor test: n_confs distinct ones, deterministic in seed0.
 std::vector<size_t> committor_selection(size_t pool_size, size_t n_confs, long long seed0);

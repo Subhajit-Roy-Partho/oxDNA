@@ -30,6 +30,8 @@ struct DriverConfig {
 	double max_wall_s = 0.;
 	bool do_fsync = true;
 	bool restart_flux = false;
+	/// draw new velocities at the start of every stage trial (biases the stage probabilities of inertial dynamics)
+	bool stage_refresh_velocities = false;
 	FluxParameters flux;
 	std::vector<long long> trials;
 	long long stage_max_steps = 1000000000LL;

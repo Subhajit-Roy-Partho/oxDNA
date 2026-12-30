@@ -340,8 +340,11 @@ def flux_pool(walker_records):
 # stages
 # --------------------------------------------------------------------------------------------------------------------
 def run_stage(engine, ladder, i, pool, n_trials, rep, workdir, seed0, nthreads=1, max_steps=10**9, log=None,
-              deadline=None, executor=None):
-    """Stage i: trials from L_i to L_{i+1} (A is the failure state). Returns the list of trial records."""
+              deadline=None, executor=None, refresh_velocities=False):
+    """Stage i: trials from L_i to L_{i+1} (A is the failure state). Returns the list of trial records.
+    By default a trial keeps the velocities of the stored crossing configuration (trials then differ through the thermostat noise
+    of their seeds). ``refresh_velocities=True`` draws new ones, which is wrong for inertial dynamics: about half of the trials
+    turn straight back and the stage probability is too low (measured against unbiased MD, PROTOCOL_ffs_addendum_rate.md)."""
     path = os.path.join(workdir, "stage_r%d_s%d.jsonl" % (rep, i))
     done = {r["t"] for r in read_jsonl(path)}
     stops = [ladder.names[i + 1], ladder.A]
@@ -353,7 +356,8 @@ def run_stage(engine, ladder, i, pool, n_trials, rep, workdir, seed0, nthreads=1
             return None
         rng = np.random.default_rng(make_seed(seed0, rep, i, t, 77))
         c = int(rng.integers(len(pool)))
-        r = engine.run(pool[c], stops, make_seed(seed0, rep, i, t, 5), max_steps, True, "rep%d/stage%d" % (rep, i))
+        r = engine.run(pool[c], stops, make_seed(seed0, rep, i, t, 5), max_steps, refresh_velocities,
+                       "rep%d/stage%d" % (rep, i))
         if r.event == target:
             outcome = "success"
             handle = engine.persist(r.state, "rep%d/stage%d_succ_%d" % (rep, i, t))

@@ -123,7 +123,7 @@ def phase_stages(cfg, args):
                 n = int(st["trials"][i])
                 logf("stage %d replica %d: pool %d, trials %d" % (i, r, len(pool), n))
                 fc.run_stage(eng, ladder, i, pool, n, r, work, seed0, max_steps=int(float(st.get("max_steps", 1e9))),
-                             log=logf, deadline=deadline, executor=ex)
+                             log=logf, deadline=deadline, executor=ex, refresh_velocities=bool(st.get("refresh_velocities", False)))
                 if deadline is not None and time.time() > deadline:
                     logf("deadline reached")
                     return

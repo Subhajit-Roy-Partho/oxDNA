@@ -207,12 +207,12 @@ std::vector<Json> run_flux_restart(Engine &engine, const Ladder &ladder, const J
 	return recs;
 }
 
-Json run_stage_trial(Engine &engine, const Ladder &ladder, int stage, const std::vector<Json> &pool, int rep, int trial, long long seed0, long long max_steps, RecordSink &sink) {
+Json run_stage_trial(Engine &engine, const Ladder &ladder, int stage, const std::vector<Json> &pool, int rep, int trial, long long seed0, long long max_steps, RecordSink &sink, bool refresh_velocities) {
 	Rng pick(make_seed( { seed0, rep, stage, trial, 77 }));
 	size_t c = pick.below(pool.size());
 	const std::string &target = ladder.names[stage + 1];
 	State start = engine.load(pool[c]);
-	RunResult r = engine.run(start, { target, ladder.A }, make_seed( { seed0, rep, stage, trial, 5 }), max_steps, true);
+	RunResult r = engine.run(start, { target, ladder.A }, make_seed( { seed0, rep, stage, trial, 5 }), max_steps, refresh_velocities);
 	Json rec = Json::object();
 	rec["t"] = Json(trial);
 	rec["c"] = Json((long long) c);

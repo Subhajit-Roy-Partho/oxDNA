@@ -15,14 +15,15 @@ Direct FFS (Allen, Frenkel, ten Wolde 2006) around the oxDNA binary (`sim_type =
 Example configuration: `examples/FFS_MD_RNA2/` (RNA2 hairpin) and the S1 configs of the lane report.
 
 Rules worth remembering
-* The first condition list is the state A, then `L0`...`Ln` (`Ln` is B). Keep A separated from L0 (several length units or a band of order-parameter values): with A adjacent to L0 every
-  re-entry across the A boundary is counted as a new crossing and the flux is dominated by dithering bursts (the continuing flux then differs from the first-arrival flux of
-  `flux.mode = "restart"`).
+* The first condition list is the state A, then `L0`...`Ln` (`Ln` is B). A next to L0 is allowed for the continuing flux (it matches unbiased MD), but then many crossings belong to
+  one encounter. `flux.mode = "restart"` (the scheme of `examples/OXPY_FFS`) is not the FFS flux and must not be used for a rate.
+* Stage trials keep the velocities of the stored configuration (`stages.refresh_velocities = false`, the default since 2026-12-29). New velocities bias the stage probabilities low.
 * Use >= 4 replicas; the error of the rate that does not assume binomial statistics is the spread over replicas (`combined_replicas`).
 * `FFS_MD` aborts for interactions other than DNA, DNA2, DNA3, RNA, RNA2 (and the `_nomesh` variants of the DNA ones).
 
 Validation status (read before using the numbers)
 * Passed: exact lattice toy (flux, stage probabilities, rate, committor within 4 standard errors), negative controls (wrong back-leg rule, unreachable interface, hidden slow variable are all detected), C++ port equals the Python reference.
-* Only partly reproduced: the DNA hairpin reference of `examples/OXPY_FFS` (restart flux, same interfaces): flux, P1-P3 agree, P4 is 3.0 sigma low (13 successes, pre-registered limit 2.5), rate 1.43e-12 +- 0.43e-12 against the reported 2.285e-12. With the standard continuing flux the rate is 24-41 times larger than the example's restart-flux rate, so the two are different quantities; a time-step scan has not been done.
-* RNA2 hairpin (1KIS strand 1, 350 K): k_open 4.8e-8 and k_close 4.7e-9 per step, K = 0.098 +- 0.034 (not confirmed independently); the committor test says the stem pair count alone is not a sufficient coordinate. No RNA kissing-complex result.
+* Against unbiased MD of the DNA2 hairpin pair (32 x 6e7 steps, `PROTOCOL_ffs_addendum_rate.md`): the continuing flux agrees; with velocities kept all three distance-stage probabilities and the rate to d <= 2 agree (ratio 0.87 +- 0.10); with redrawn velocities the rate to d <= 2 is low by 6x (A: d > 8) and 2.4x (A: d > 11); the restart-flux scheme is low by 90x. The last stage (bond formation) has no unbiased reference.
+* Not reproduced: P4 of `examples/OXPY_FFS` with its own scheme (26/32000 = 8.1e-4 against the reported 0.001535; cause unknown).
+* **The RNA2 hairpin results (1KIS strand 1, 350 K: k_open 4.8e-8, k_close 4.7e-9 per step, K = 0.098) were computed with redrawn velocities and are biased by an unknown factor; do not use them.** The committor verdict (stem pair count alone is not sufficient) is a statement about configurations. No RNA kissing-complex result.
 * CUDA/MPI are not implemented in the FFS tool; the C++ tool `oxDNA_ffs` is CPU only.

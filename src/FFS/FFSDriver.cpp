@@ -97,6 +97,7 @@ DriverConfig read_driver_config(input_file &inp) {
 	c.trials = parse_int_list(tr, "ffs_stage_trials");
 	c.stage_max_steps = get_steps(inp, "ffs_stage_max_steps", 1000000000LL, 0);
 	getInputInt(&inp, "ffs_only_stage", &c.only_stage, 0);
+	getInputBool(&inp, "ffs_refresh_velocities", &c.stage_refresh_velocities, 0);
 
 	if(getInputInt(&inp, "ffs_committor_interface", &c.committor_interface, 0) == KEY_FOUND) {
 		c.committor_confs = get_steps(inp, "ffs_committor_confs", 0, 1);
@@ -233,7 +234,7 @@ void Driver::phase_stages() {
 			_log("stage %d replica %d: pool %zu, trials %lld, %lld already done", i, r, pools[r].size(), _cfg.trials[i], (long long) done.size());
 		}
 		size_t started = Farm::run(_cfg.workers, tasks.size(), [&](size_t k, RecordSink &sink) {
-			run_stage_trial(_engine, _ladder, i, pools[tasks[k].rep], tasks[k].rep, tasks[k].t, _cfg.seed, _cfg.stage_max_steps, sink);
+			run_stage_trial(_engine, _ladder, i, pools[tasks[k].rep], tasks[k].rep, tasks[k].t, _cfg.seed, _cfg.stage_max_steps, sink, _cfg.stage_refresh_velocities);
 		}, [&](const std::string &file, const Json &rec) {
 			_record(file, rec);
 		}, deadline);

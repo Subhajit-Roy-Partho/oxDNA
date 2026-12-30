@@ -6,7 +6,7 @@ The program is a port of the Python reference driver `utils/ffs` (`ffs_core.py`,
 
 ## What it computes
 
-* **flux** $\Phi_{A,0}$: number of first forward crossings of interface $\lambda_0$ after the last visit to A, divided by the simulated time of the A-labelled trajectory. In the default *continuing* mode every walker is one trajectory made of cycles: a forward leg from A to $\lambda_0$ (the crossing configuration is stored) followed by a back leg that ends in A. If the back leg reaches B first, the trajectory is rewound to the A configuration that started the cycle (the time up to the B hit counts, nothing after it). In *restart* mode (the scheme of `examples/OXPY_FFS`) every crossing is the first arrival at $\lambda_0$ of a fresh run from one configuration in A and the flux is the inverse of the mean first-arrival time.
+* **flux** $\Phi_{A,0}$: number of first forward crossings of interface $\lambda_0$ after the last visit to A, divided by the simulated time of the A-labelled trajectory. In the default *continuing* mode every walker is one trajectory made of cycles: a forward leg from A to $\lambda_0$ (the crossing configuration is stored) followed by a back leg that ends in A. If the back leg reaches B first, the trajectory is rewound to the A configuration that started the cycle (the time up to the B hit counts, nothing after it). In *restart* mode (the scheme of `examples/OXPY_FFS`) every crossing is the first arrival at $\lambda_0$ of a fresh run from one configuration in A and the flux is the inverse of the mean first-arrival time. A restart flux is **not** the FFS flux (it misses the re-entries after a failed attempt); with A next to $\lambda_0$ it gave a rate far below unbiased MD (`utils/ffs/PROTOCOL_ffs_addendum_rate.md`). Keep it only to reproduce that example.
 * **stage probabilities** $P(\lambda_{i+1}|\lambda_i)$: trials start from a uniformly chosen stored crossing configuration of interface $i$ with new random numbers and new momenta, and succeed when interface $i+1$ is reached before A. The successes are stored and form the pool of the next stage.
 * **rate** $k_{AB} = \Phi_{A,0}\prod_i P(\lambda_{i+1}|\lambda_i)$, with the errors described below.
 * **committor test** (optional): shots from configurations of one interface until B or A, and a homogeneity test of the committor (is the order parameter a good reaction coordinate at that interface?).
@@ -60,6 +60,7 @@ The file is an oxDNA input file. The model keys are those of an `FFS_MD` simulat
 | `ffs_back_target` | condition that ends the back leg; anything except `A` is the deliberately wrong rule of the negative control | `A` |
 | `ffs_stage_trials` | comma-separated number of trials per stage (one number per stage, `n_interfaces - 1` numbers) | required |
 | `ffs_stage_max_steps` | maximum length of a trial; longer trials are recorded as `timeout` and counted as failures (and as successes in `P_upper`) | 1e9 |
+| `ffs_refresh_velocities` | draw new velocities at the start of every stage trial. Leave it `false`: with inertial Langevin dynamics, new velocities make about half of the trials turn straight back and the stage probabilities (and the rate) come out too low | `false` |
 | `ffs_only_stage` | run only this stage (0-based) | all |
 | `ffs_committor_interface`, `ffs_committor_confs`, `ffs_committor_shots`, `ffs_committor_max_steps` | committor test at interface `L<i>` with that many configurations and shots per configuration | off |
 | `ffs_bootstrap`, `ffs_mc_samples` | bootstrap resamples (stage errors) and Monte-Carlo samples (committor p-value) | 2000, 20000 |
@@ -96,7 +97,7 @@ The input parser prints a harmless warning (`Multiple '=' symbols found in line 
 | `[engine] input`, `start_conf`, `order_parameters_file` | the keys of the oxDNA input itself (`conf_file`, `order_parameters_file`, model keys) in the same file |
 | `[engine.conditions] A = [["d1 > 8"]]` | `ffs_cond_A = d1 > 8`; `L3 = [["d1 <= 2"], ["nb >= 1"]]` becomes `ffs_cond_L3 = d1 <= 2 \|\| nb >= 1` (write a plain `||`) |
 | `[flux] mode, cycles_per_walker, warmup_steps, leg_steps, max_total_steps` | `ffs_flux_mode, ffs_flux_cycles, ffs_flux_warmup_steps, ffs_flux_leg_steps, ffs_flux_max_total_steps` |
-| `[stages] trials, max_steps, only_stage` | `ffs_stage_trials, ffs_stage_max_steps, ffs_only_stage` |
+| `[stages] trials, max_steps, only_stage` | `ffs_stage_trials, ffs_stage_max_steps, ffs_only_stage` (`refresh_velocities`: `ffs_refresh_velocities`) |
 | `[committor] interface, n_confs, n_shots, max_steps` | `ffs_committor_interface, ffs_committor_confs, ffs_committor_shots, ffs_committor_max_steps` |
 | `run_ffs.py config.toml flux` | `oxDNA_ffs input flux` |
 
