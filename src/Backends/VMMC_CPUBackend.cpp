@@ -98,6 +98,11 @@ void VMMC_CPUBackend::init() {
 	else if(dynamic_cast<DNA2Interaction *>(_interaction.get()) != NULL) {
 		_is_oxDNA2 = true;
 	}
+	if(RNAInteraction *rna_inter = dynamic_cast<RNAInteraction *>(_interaction.get())) {
+		_is_rna = true;
+		_rna_fene_r0 = rna_inter->get_model()->RNA_FENE_R0;
+		_rna_fene_delta = rna_inter->get_model()->RNA_FENE_DELTA;
+	}
 
 	// Cache interaction function pointers to avoid repeated map lookups in hot paths
 	_f_backbone = _interaction->get_interaction_function(DNAInteraction::BACKBONE);
@@ -203,6 +208,12 @@ void VMMC_CPUBackend::init() {
 	if(_have_us) {
 		_update_ops();
 		check_ops();
+		// a state with weight 0 gives pprime = x / 0 in the first trial move: the run would silently leave the
+		// forbidden state, so refuse to start there (set allow_zero_weight_start = true for the old behaviour)
+		if(!_allow_zero_weight_start && _w.get_weight(_op.get_all_states()) <= 0.) {
+			throw oxDNAException("VMMC_CPUBackend: the order-parameter state of the initial configuration has weight 0 in '%s'. "
+				"Start inside the allowed states, or set allow_zero_weight_start = true", _weights_file);
+		}
 	}
 
 	if(_overlap == true) {
@@ -261,6 +272,8 @@ void VMMC_CPUBackend::get_settings(input_file & inp) {
 	}
 
 	getInputBool(&inp, "preserve_topology", &_preserve_topology, 0);
+	getInputLLInt(&inp, "check_ops_every", &_check_ops_every, 0);
+	getInputBool(&inp, "allow_zero_weight_start", &_allow_zero_weight_start, 0);
 
 	if(getInputBoolAsInt(&inp, "umbrella_sampling", &is_us, 0) != KEY_NOT_FOUND) {
 		if(is_us > 0) {
@@ -349,6 +362,9 @@ void VMMC_CPUBackend::get_settings(input_file & inp) {
 					throw oxDNAException("Nothing found in extrapolate_hist");
 				}
 
+				if(_has_debye_huckel) {
+					OX_LOG(Logger::LOG_WARNING, "(VMMC_CPUBackend.cpp) extrapolate_hist reweights the stacking term only; the temperature dependence of the Debye-Huckel screening length of this interaction is ignored, so the extrapolated histograms are approximate. Use runs at each temperature for quantitative results");
+				}
 				std::string T_str;
 				for (int i = 0; i < c; i++) {
 					T_str += Utils::sformat(" %g", _etemps[i]);
@@ -406,6 +422,10 @@ number VMMC_CPUBackend::_particle_particle_bonded_interaction_n3_VMMC(BasePartic
 
 		rbackr0 = rback.module() - inter->get_fene_r0_SD(type_n3_2,q->type,p->type,type_n5_2);
 		fened = inter->get_fene_delta_SD(type_n3_2,q->type,p->type,type_n5_2);
+	}
+	else if(_is_rna) {
+		rbackr0 = rback.module() - _rna_fene_r0;
+		fened = _rna_fene_delta;
 	}
 	else if(_is_oxDNA2) {
 		rbackr0 = rback.module() - FENE_R0_OXDNA2;
@@ -1488,6 +1508,11 @@ void VMMC_CPUBackend::sim_step() {
 		for(int k = 0; k < nclust; k++) {
 			_particles[clust[k]]->inclust = false;
 		}
+	}
+
+	// independent from-scratch check of the incrementally tracked order parameter
+	if(_have_us && _check_ops_every > 0 && current_step() % _check_ops_every == 0) {
+		check_ops();
 	}
 
 	// check energy for percolation

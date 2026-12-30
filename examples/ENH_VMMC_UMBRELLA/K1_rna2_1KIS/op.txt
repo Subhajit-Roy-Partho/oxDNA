@@ -1,0 +1,35 @@
+{
+order_parameter = bond
+name = kissing_pairs
+pair1 = 5, 26
+pair2 = 6, 25
+pair3 = 7, 24
+pair4 = 8, 23
+pair5 = 9, 22
+pair6 = 10, 21
+}
+{
+order_parameter = bond
+name = stem_pairs
+pair1 = 0, 15
+pair2 = 1, 14
+pair3 = 2, 13
+pair4 = 3, 12
+pair5 = 4, 11
+pair6 = 16, 31
+pair7 = 17, 30
+pair8 = 18, 29
+pair9 = 19, 28
+pair10 = 20, 27
+}
+{
+order_parameter = mindistance
+name = kissing_distance
+pair1 = 5, 26
+pair2 = 6, 25
+pair3 = 7, 24
+pair4 = 8, 23
+pair5 = 9, 22
+pair6 = 10, 21
+interfaces = 0.8, 1.2, 2.0, 3.5, 5.5, 8.0, 12.0
+}

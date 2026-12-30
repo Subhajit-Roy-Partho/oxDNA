@@ -1,0 +1,9 @@
+{
+order_parameter = bond
+name = stem_pdb_pairs
+pair1 = 0, 13
+pair2 = 1, 12
+pair3 = 2, 11
+pair4 = 3, 10
+pair5 = 4, 9
+}

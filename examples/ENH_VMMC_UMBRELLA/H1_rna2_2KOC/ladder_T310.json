@@ -1,0 +1,2 @@
+{"name": "T310", "T": "310.15K", "states": [0,1,2,3,4,5], "steps": 200000,
+ "up_start": "start_unfolded.conf", "down_start": "start_unfolded.conf", "R": [10, 100, 10000, 1000000], "only": "up"}

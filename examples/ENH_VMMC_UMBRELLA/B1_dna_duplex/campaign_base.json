@@ -1,0 +1,14 @@
+{
+ "oxdna": "<REMOTE_HOME>/oxdna_enh_recon/build_cpu/bin/oxDNA",
+ "workdir": ".",
+ "workers": 8,
+ "chunk_steps": 2000000,
+ "print_every": 500,
+ "check_every": 5000,
+ "print_conf_interval": 500000,
+ "base": {"interaction_type": "DNA", "delta_translation": 0.22, "delta_rotation": 0.22, "verlet_skin": 1.0,
+          "small_system": 1, "use_average_seq": 0, "check_energy_every": 100000, "check_energy_threshold": 1e-4,
+          "extrapolate_hist": "62C, 66C, 70C, 74C, 78C, 82C"},
+ "files": {"topology": "duplex8.top", "op_file": "op.txt", "seq_dep_file": "seq.txt"},
+ "runs": []
+}

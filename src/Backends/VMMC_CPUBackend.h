@@ -69,6 +69,14 @@ protected:
 	bool _has_debye_huckel = false;
 	bool _is_oxDNA3 = false;
 	bool _is_oxDNA2 = false;
+	// RNA/RNA2: the bonded-neighbour (FENE) window of the model, taken from the interaction instead of the oxDNA1 constants
+	bool _is_rna = false;
+	number _rna_fene_r0 = 0.;
+	number _rna_fene_delta = 0.;
+	// if > 0 the incrementally tracked order parameter is recomputed from scratch every this many steps (0 = never)
+	llint _check_ops_every = 0;
+	// by default a start configuration whose order-parameter state has weight 0 is an error
+	bool _allow_zero_weight_start = false;
 
 	// flag to print trajectory histograms to file. default to true
 	bool _print_traj_hist_file;

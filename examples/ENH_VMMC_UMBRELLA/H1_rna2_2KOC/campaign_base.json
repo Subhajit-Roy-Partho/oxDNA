@@ -1,0 +1,14 @@
+{
+ "oxdna": "<REMOTE_HOME>/oxdna_enh_recon/build_cpu/bin/oxDNA",
+ "workdir": ".",
+ "workers": 8,
+ "chunk_steps": 2000000,
+ "print_every": 500,
+ "check_every": 5000,
+ "print_conf_interval": 500000,
+ "base": {"interaction_type": "RNA2", "salt_concentration": 0.5, "delta_translation": 0.1, "delta_rotation": 0.2,
+          "verlet_skin": 1.0, "small_system": 1, "use_average_seq": 0, "maxclust": 12,
+          "check_energy_every": 100000, "check_energy_threshold": 1e-4},
+ "files": {"topology": "hp14.top", "op_file": "op.txt", "seq_dep_file": "seq.txt"},
+ "runs": []
+}

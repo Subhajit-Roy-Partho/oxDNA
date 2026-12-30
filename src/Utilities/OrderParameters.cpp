@@ -119,7 +119,7 @@ int MinDistanceParameter::calculate_state(std::vector<BaseParticle *> &particle_
 			twist += LRACOS(bp_curr * bp_prev);
 		}
 		//return the twist, which is defined as the number of turns (i.e. the angle in radians divided by 2pi).
-		current_value = twist / 2 * M_PI;
+		current_value = twist / (2. * M_PI);
 	}
 	// unknown order parameter.
 	else {
@@ -411,7 +411,7 @@ int OrderParameters::init_from_file(const char *_external_filename, std::vector<
 						for (int m = start1; m <= end1; m ++) {
 							int id1 = m;
 							int id2 = end2 - cntr;
-							if (id1 > max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
+							if (id1 >= max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
 							if (particles[id1]->btype + particles[id2]->btype != 3) OX_LOG(Logger::LOG_WARNING, "HB pair %d %d not complementary, but still an order parameter", id1, id2);
 							newpar.save_pair_as_parameter (id1, id2);
 							OX_LOG (_log_level, "--> Adding HB pair (%d, %d) from list `%s' to order parameter `%s'", id1, id2, my_value.c_str(), name_str.c_str());
@@ -422,7 +422,7 @@ int OrderParameters::init_from_file(const char *_external_filename, std::vector<
 					else {
 						int id1 = atoi (my_values[0].c_str());
 						int id2 = atoi (my_values[1].c_str());
-						if (id1 > max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
+						if (id1 >= max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
 						if (particles[id1]->btype + particles[id2]->btype != 3) OX_LOG(Logger::LOG_WARNING, "HB pair %d %d not complementary, but still an order parameter", id1, id2);
 						newpar.save_pair_as_parameter (id1, id2);
 						OX_LOG (_log_level, "--> Adding HB pair (%d, %d) to order parameter `%s'", id1, id2, name_str.c_str());
@@ -507,7 +507,7 @@ int OrderParameters::init_from_file(const char *_external_filename, std::vector<
 						for (int m = start1; m <= end1; m ++) {
 							int id1 = m;
 							int id2 = end2 - cntr;
-							if (id1 > max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
+							if (id1 >= max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
 							if (particles[id1]->btype + particles[id2]->btype != 3) OX_LOG(Logger::LOG_WARNING, "HB pair %d %d not complementary, but still an order parameter", id1, id2);
 							newpar.save_pair_as_parameter (id1, id2);
 							OX_LOG (_log_level, "--> Adding HB pair (%d, %d) from list `%s' to order parameter `%s'", id1, id2, my_value.c_str(), name_str.c_str());
@@ -518,7 +518,7 @@ int OrderParameters::init_from_file(const char *_external_filename, std::vector<
 					else {
 						int id1 = atoi (my_values[0].c_str());
 						int id2 = atoi (my_values[1].c_str());
-						if (id1 > max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
+						if (id1 >= max_N || id2 >= max_N) throw oxDNAException("Particle index (%d) out of range while parsing order parameters. Aborting", (id1 > id2) ? id1 : id2);
 						if (particles[id1]->btype + particles[id2]->btype != 3) OX_LOG(Logger::LOG_WARNING, "HB pair %d %d not complementary, but still an order parameter", id1, id2);
 						newpar.save_pair_as_parameter (id1, id2);
 						OX_LOG (_log_level, "--> Adding HB pair (%d, %d) to order parameter `%s'", id1, id2, name_str.c_str());
