@@ -290,12 +290,13 @@ def stuck_report(dtrajs, lag: int, sets=None, dt: float = 1.0, min_crossings: in
         k = len(sets)
         cross = np.zeros((k, k), dtype=int)
         for d in ds:
-            if len(d) <= lag:
-                continue
-            a = lab[d[:-lag][::lag]]
-            b = lab[d[lag:][::lag]]
-            ok = (a >= 0) & (b >= 0)
-            np.add.at(cross, (a[ok], b[ok]), 1)
+            # non-overlapping windows; windows outside every set are skipped, so a transition
+            # through intermediate states counts as a change of the last visited set
+            w = d[::lag]
+            x = np.where(w >= 0, lab[w], -1)
+            x = x[x >= 0]
+            if len(x) > 1:
+                np.add.at(cross, (x[:-1], x[1:]), 1)
         off = cross - np.diag(np.diag(cross))
         rep.stats["set_transitions"] = cross.tolist()
         if k >= 2 and (off.sum(axis=1)[:k].min() < min_crossings or off.sum(axis=0).min() < min_crossings):

@@ -68,6 +68,19 @@ struct StuckFlag {
 	std::string message;
 };
 
+/** A = states with value >= a_min, B = states with value <= b_max, both inclusive up to rounding: a cluster whose
+ * members all sit on the threshold (integer features) has a centre that is off by a few ulp after scaling. */
+void threshold_sets(const std::vector<double> &values, double a_min, double b_max, std::vector<int> &a, std::vector<int> &b);
+
+/** First-passage intervals between the hysteresis states A (value >= a_min) and B (value <= b_max). The mean of the
+ * completed intervals is biased low when intervals are censored by the end of a run; time_x / (number of exits from x)
+ * is the censoring-corrected mean residence time. Results accumulate over successive calls (one call per run). */
+struct HysteresisTimes {
+	std::vector<double> a_to_b, b_to_a;
+	double time_a = 0., time_b = 0.;
+};
+void hysteresis_times(const std::vector<double> &v, double a_min, double b_max, double dt, HysteresisTimes &h);
+
 struct StuckReport {
 	std::vector<StuckFlag> flags;
 	std::vector<std::vector<long long>> set_transitions;  ///< non-overlapping windows at the lag

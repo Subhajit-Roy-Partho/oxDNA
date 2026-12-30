@@ -232,11 +232,9 @@ int run_analysis(input_file &in) {
 		if(sets.feature >= 0) {
 			sets.a_min = get_double(in, "set_a_min", 0.);
 			sets.b_max = get_double(in, "set_b_max", 0.);
-			for(int c = 0; c < disc->n_states(); c++) {
-				double v = disc->center(c)[sets.feature];
-				if(v >= sets.a_min) sets.a_states.push_back(c);
-				if(v <= sets.b_max) sets.b_states.push_back(c);
-			}
+			std::vector<double> centre(disc->n_states());
+			for(int c = 0; c < disc->n_states(); c++) centre[c] = disc->center(c)[sets.feature];
+			threshold_sets(centre, sets.a_min, sets.b_max, sets.a_states, sets.b_states);
 		}
 	}
 	if(sets.a_states.empty() && sets.b_states.empty()) {
@@ -428,6 +426,29 @@ int run_analysis(input_file &in) {
 				if(sa > 0 && sb > 0) g.push_back(-std::log((double) sa / sb));
 			}
 			out.vec(p + "dG_AB_ci95", std::vector<double>{percentile(g, 2.5), percentile(g, 97.5)});
+			// whole runs resampled: the frame blocks can be shorter than the relaxation time (reported, not a gate)
+			std::vector<std::pair<long long, long long>> per_run;
+			for(size_t r = 0; r < dl.size(); r++) {
+				if(group != "all" && groups[r] != group) continue;
+				long long na = 0, nbb = 0;
+				for(int x : dl[r]) {
+					na += in_a[x];
+					nbb += in_b[x];
+				}
+				per_run.push_back({na, nbb});
+			}
+			std::vector<double> gr;
+			std::mt19937_64 rng_r(seed + 199);
+			for(int b = 0; b < 2000; b++) {
+				long long sa = 0, sb = 0;
+				for(size_t k = 0; k < per_run.size(); k++) {
+					auto &pk = per_run[std::uniform_int_distribution<size_t>(0, per_run.size() - 1)(rng_r)];
+					sa += pk.first;
+					sb += pk.second;
+				}
+				if(sa > 0 && sb > 0) gr.push_back(-std::log((double) sa / sb));
+			}
+			out.vec(p + "dG_AB_ci95_runs", std::vector<double>{percentile(gr, 2.5), percentile(gr, 97.5)});
 		};
 		population("all", "all");
 		population("folded", "folded_start");
@@ -436,24 +457,21 @@ int run_analysis(input_file &in) {
 		if(sets.feature >= 0) {
 			double amin = get_double(in, "direct_a_min", sets.a_min), bmax = get_double(in, "direct_b_max", sets.b_max);
 			double dstep = get_double(in, "direct_frame_dt", 1.);
-			std::vector<double> t_ab, t_ba;
+			HysteresisTimes h;
 			for(size_t r = 0; r < dfs.trajs.size(); r++) {
-				int state = -1;
-				size_t enter = 0;
-				for(size_t f = 0; f < dfs.n_frames((int) r); f++) {
-					double v = dfs.trajs[r][f * dfs.dim + sets.feature];
-					int sidx = v >= amin ? 0 : (v <= bmax ? 1 : -1);
-					if(sidx < 0 || sidx == state) continue;
-					if(state >= 0) (state == 0 ? t_ab : t_ba).push_back((f - enter) * dstep);
-					state = sidx;
-					enter = f;
-				}
+				std::vector<double> v(dfs.n_frames((int) r));
+				for(size_t f = 0; f < v.size(); f++) v[f] = dfs.trajs[r][f * dfs.dim + sets.feature];
+				hysteresis_times(v, amin, bmax, dstep, h);
 			}
+			const std::vector<double> &t_ab = h.a_to_b, &t_ba = h.b_to_a;
 			auto mean = [](const std::vector<double> &v) { double s = 0.; for(double x : v) s += x; return v.empty() ? std::nan("") : s / v.size(); };
 			out.val("direct.kinetics.n_A_to_B", t_ab.size());
 			out.val("direct.kinetics.mean_time_A_to_B", mean(t_ab));
 			out.val("direct.kinetics.n_B_to_A", t_ba.size());
 			out.val("direct.kinetics.mean_time_B_to_A", mean(t_ba));
+			out.val("direct.kinetics.n_runs", dfs.trajs.size());
+			out.val("direct.kinetics.residence_time_A", t_ab.empty() ? std::nan("") : h.time_a / t_ab.size());
+			out.val("direct.kinetics.residence_time_B", t_ba.empty() ? std::nan("") : h.time_b / t_ba.size());
 		}
 	}
 

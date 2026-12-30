@@ -228,6 +228,22 @@ int run_selftest() {
 		auto mixed = sample_chain(T, 200, 250, r4);
 		StuckReport ok = stuck_report(as_set(mixed), 2, {}, 1.);
 		check(ok.ok(), "well-mixed data are not flagged");
+		// sets that do not cover the state space: transitions through the intermediate state 1 count, returns do not
+		DTraj through, back;
+		for(int r = 0; r < 12; r++) for(int s : {0, 1, 2, 1}) through.insert(through.end(), 5, s);
+		for(int r = 0; r < 12; r++) for(int s : {0, 1}) back.insert(back.end(), 5, s);
+		std::vector<DTraj> th{through}, bk{back, DTraj(120, 2)};
+		StuckReport rt = stuck_report(as_set(th), 1, {{0}, {2}}, 1.);
+		check(rt.set_transitions[0][1] == 12 && rt.set_transitions[1][0] == 11 && !rt.has("few_crossings"), "transitions through intermediate states are counted");
+		StuckReport rb = stuck_report(as_set(bk), 1, {{0}, {2}}, 1.);
+		check(rb.set_transitions[0][1] == 0 && rb.set_transitions[1][0] == 0 && rb.has("few_crossings"), "NEGATIVE CONTROL: returns from the intermediate are not transitions");
+		std::vector<int> sa, sb;
+		threshold_sets({4. - 4e-15, 4., 3.99, 1. + 4e-15, 1.01}, 4., 1., sa, sb);
+		check(sa == std::vector<int>({0, 1}) && sb == std::vector<int>({3}), "clusters on the set threshold are included despite rounding");
+		HysteresisTimes h;
+		hysteresis_times({6, 6, 3, 0, 0, 3, 6, 6, 6}, 5., 1., 10., h);
+		check(h.a_to_b.size() == 1 && h.a_to_b[0] == 30. && h.b_to_a.size() == 1 && h.b_to_a[0] == 30. && h.time_a == 60. && h.time_b == 30.,
+				"hysteresis first-passage and residence times");
 	}
 	{
 		FeatureSet fs;

@@ -357,6 +357,31 @@ CKResult chapman_kolmogorov(const DTrajSet &trajs, int lag, const std::vector<st
 	return r;
 }
 
+// ------------------------------------------------------------------ sets
+void threshold_sets(const std::vector<double> &values, double a_min, double b_max, std::vector<int> &a, std::vector<int> &b) {
+	const double eps = 1e-9;
+	for(size_t c = 0; c < values.size(); c++) {
+		if(values[c] >= a_min - eps) a.push_back((int) c);
+		if(values[c] <= b_max + eps) b.push_back((int) c);
+	}
+}
+
+// ------------------------------------------------------------------ hysteresis kinetics
+void hysteresis_times(const std::vector<double> &v, double a_min, double b_max, double dt, HysteresisTimes &h) {
+	int state = -1;
+	size_t enter = 0;
+	for(size_t f = 0; f < v.size(); f++) {
+		int s = v[f] >= a_min ? 0 : (v[f] <= b_max ? 1 : -1);
+		if(s >= 0 && s != state) {
+			if(state >= 0) (state == 0 ? h.a_to_b : h.b_to_a).push_back((f - enter) * dt);
+			state = s;
+			enter = f;
+		}
+		if(state == 0) h.time_a += dt;
+		else if(state == 1) h.time_b += dt;
+	}
+}
+
 // ------------------------------------------------------------------ stuck data
 bool StuckReport::ok() const {
 	for(const auto &f : flags) {
@@ -451,10 +476,14 @@ StuckReport stuck_report(const DTrajSet &trajs, int lag, const std::vector<std::
 		int mixed = 0;
 		for(auto tp : trajs) {
 			const DTraj &t = *tp;
-			for(int i = 0; i + lag < (int) t.size(); i += lag) {
-				int a = t[i] >= 0 ? lab[t[i]] : -1;
-				int b = t[i + lag] >= 0 ? lab[t[i + lag]] : -1;
-				if(a >= 0 && b >= 0) rep.set_transitions[a][b]++;
+			// non-overlapping windows; windows outside every set are skipped, so a transition through intermediate
+			// states counts as a change of the last visited set
+			int a = -1;
+			for(int i = 0; i < (int) t.size(); i += lag) {
+				int b = t[i] >= 0 ? lab[t[i]] : -1;
+				if(b < 0) continue;
+				if(a >= 0) rep.set_transitions[a][b]++;
+				a = b;
 			}
 			std::vector<char> seen(k, 0);
 			for(int x : t) if(x >= 0 && lab[x] >= 0) seen[lab[x]] = 1;

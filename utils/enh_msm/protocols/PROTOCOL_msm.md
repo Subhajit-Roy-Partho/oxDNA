@@ -85,3 +85,50 @@ Real-data negative controls on the pilot runs: one-sided and non-crossing data a
 ## 9. RNA2 stage
 A separate protocol file (PROTOCOL_msm_rna2.md) will be committed before any RNA2 production run; it depends on the outcome of
 this stage and on the feasibility check of the folding time scale.
+
+## Amendment 1 (2026-12-29 15:09 MST), written BEFORE any new data
+Reason: the direct reference of section 6 failed its own gate (folded-start vs unfolded-start dG_FU differ by 2.14 kT > 2; 2.5 F->U and
+2.0 U->F events per run < 3), so no arm could be judged.
+
+**What was looked at (existing data only).** All 8 runs of 2e8 steps (<REMOTE_HOME>/oxdna_enh_msm/direct_T340, copy of obs.dat in
+<WORK>/msm/direct_ext/raw). Frame hysteresis sets F: hb >= 5, U: hb <= 1. Censoring-corrected mean residence times (time spent in
+the state / number of exits): tau_F = 6.3e6 steps (20 exits), tau_U = 9.2e7 steps (16 exits). The 2.34e7 U->F time reported earlier is the mean
+of completed intervals only and is biased low by censoring. No run has a folded frame in its last quarter (5e7 steps).
+
+**Run length.** One F->U->F cycle is about tau_F + tau_U = 9.8e7 steps, so >= 3 events each way needs about 3e8 steps per run on average; the
+same 8 runs are extended to **L = 8e8 steps each** (segments seg10..seg39 of 2e7 steps, about 8 expected events each way per run; direct_run.sh,
+unchanged template, seeds (500+i)*100+segment). One further step is allowed, declared now: if the reference gate fails at L = 8e8, extend all 8
+runs to L = 1.2e9 (seg40..seg59) and judge once more; after that stop and report "reference not converged". No run is dropped, no burn-in is
+discarded, the pooled data are t = 0..L.
+
+**Pass rules: unchanged** (sections 5-7: same cluster sets, thresholds, block bootstrap of 100 frames, M1-M5, reference gate >= 3 events and
+two-sided agreement within 2 kT). Reported in addition, NOT a gate: a bootstrap over whole runs (the 100-frame blocks, 1e6 steps, are shorter
+than the relaxation time of about 6e6 steps, so the pre-registered interval is probably too narrow).
+
+**least_counts arm.** Extended from rounds 0..8 to rounds 0..17 of 200 runs (4000 runs, 1.2e9 steps), Python driver resumed from state.pkl,
+same settings. The verdict rule is applied to the 4000-run arm against the extended reference; the 2000-run arm is also judged against the
+extended reference and reported. The other arms stay at 2000 runs (the equal-budget comparison Q2 uses the 2000-run values only).
+
+**Plain MD at 328 K (55 C), exploratory, no gate of this protocol.** Purpose: independent check of the VMMC lane's hairpin (their P(n=6) = 0.765,
+ln K(n>=4 vs n<4) = 4.75, i.e. P(n>=4) = 0.99; nearest-neighbour estimate about 0.5). The VMMC lane uses a DIFFERENT model from this protocol:
+interaction_type = DNA (oxDNA1), sequence-dependent (use_average_seq = 0, its seq.txt), no salt input; this protocol uses DNA2, average sequence,
+0.5 M. Both are run: model V (VMMC's) and model M (this protocol's), each 4 folded + 4 unfolded starts (direct_starts), 5e8 steps each, dt 0.003,
+John thermostat, T = 55C. Reported: P(n>=4) and P(n=6) (n = engine hb count of the 6 stem pairs), ln K, run-level bootstrap, folded-start and
+unfolded-start sides separately, and the number of F<->U events; if a side has no event the value is reported as not equilibrated.
+Note (2026-12-29, before any production data): model V cannot start from DNA2 frames (bonded-distance check fails), so its starts are the
+VMMC lane's start_folded.conf (runs F1-F4) and start_unfolded.conf (U1-U4), not direct_starts.
+
+## Amendment 2 (2026-12-29 15:11 MST): M3 transition count, written before any extended data were analysed
+Found in code review: stuck_report (C++ and Python) counts a set-to-set transition only when two successive non-overlapping windows are both in a
+set and differ. The F and U sets do not cover the state space, so a transition through an intermediate window is lost (existing arms: F->U and
+U->F counts 0 or 1 beside thousands of same-set pairs). Correction: unlabelled windows are skipped and a transition is a change of the last
+visited set, still at non-overlapping windows of the analysis lag. For sets that cover the state space the two counts are identical. Threshold
+(>= 10 each way) unchanged. This correction can only make M3 easier to pass, so every result states M3 under BOTH counts, and the verdict under
+both if they differ. Also added (reported, not gates): censoring-corrected residence times of the direct runs (time in the hysteresis state /
+number of exits) and a whole-run bootstrap interval of the direct dG_FU.
+
+## Amendment 3 (2026-12-29 15:42 MST): set thresholds are inclusive up to rounding
+The F/U sets compare floating-point cluster centres with the thresholds. With an integer feature a cluster whose frames all have the threshold
+value (RNA: mean hb >= 4.0) is in or out depending on the last bit (the RNA sets changed with the thread count, 3 vs 1). The comparison now has a
+tolerance of 1e-9, which is what ">=" and "<=" in sections 5 mean. The DNA thresholds (4.5, 1.5) are not integers. Found while re-running the RNA2
+analyses after Amendment 2; no extended DNA data had been analysed. The RNA2 numbers are recomputed and the change is reported.

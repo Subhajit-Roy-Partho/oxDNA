@@ -88,3 +88,16 @@ def test_stuck_report_passes_well_mixed_data():
     assert "its_unresolved" not in rep.codes()
     short = sample_chain(chain(), 400, 20, np.random.default_rng(7))
     assert "its_unresolved" in E.stuck_report(short, 2).codes()
+
+
+def test_stuck_report_counts_transitions_through_intermediate_states():
+    # states 0 (set A), 1 (in neither set), 2 (set B): A never jumps to B directly
+    through = [np.tile(np.repeat([0, 1, 2, 1], 5), 12)]
+    rep = E.stuck_report(through, 1, sets=[[0], [2]])
+    assert rep.stats["set_transitions"][0][1] == 12 and rep.stats["set_transitions"][1][0] == 11
+    assert "few_crossings" not in rep.codes()
+    # negative control: excursions into the intermediate that return to the same set are not transitions
+    back = [np.tile(np.repeat([0, 1], 5), 12), np.tile(np.repeat([2, 1], 5), 12)]
+    rep = E.stuck_report(back, 1, sets=[[0], [2]])
+    assert rep.stats["set_transitions"][0][1] == 0 and rep.stats["set_transitions"][1][0] == 0
+    assert "few_crossings" in rep.codes()
