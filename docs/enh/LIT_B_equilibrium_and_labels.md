@@ -237,7 +237,7 @@ The synthesis above uses only the 45 sources in the table. Claims about numerica
 
 ## 5. Checklist of convergence / equilibrium tests to implement
 
-Tags: REPORTED = the test is in a source I read (location in brackets); the numeric value is given only if the source gives it. REPORTED-INTERNAL = numeric gate from the oxRNA3 umbrella review R1 (our own review, not external literature). HYPOTHESIS = my proposal, no source value.
+Tags: REPORTED = the test is in a source I read (location in brackets); the numeric value is given only if the source gives it. REPORTED-INTERNAL = numeric gate from the earlier umbrella review R1 (our own review, not external literature). HYPOTHESIS = my proposal, no source value.
 
 T1. Burn-in by ESS maximisation: choose t0 that maximises effective uncorrelated samples in production (REPORTED, A6 abstract). Record chosen t0 and show sensitivity. Replace any fixed 10 % burn-in (R1 sec. 3: "Burn-in of 10 % is too short"; INTERNAL).
 T2. Block averaging: SEM vs block size must plateau (REPORTED, A4 sec. 7.3.2 "should plateau"). Numeric plateau criterion: NOT FOUND in the literature I read. HYPOTHESIS: plateau when SEM changes < 10 % over a doubling of block size.
@@ -299,4 +299,4 @@ H8. Hybrid physics term (B4): add a physics-based penalty (for example an oxDNA 
 1. Read the full text of Truong-Quoc et al. (B4, DGNN origami, via ASU) and Lewis et al. (B2, BioEmu structured abstract and numeric results) before any label design.
 2. Read Vehtari et al. (A2) full text for the R-hat rank-normalised thresholds; then fill T17.
 3. Read Grossfield review section 7.3.2 numerically once more for plateau criteria (T2) and add a fixed numeric rule with HYPOTHESIS tag.
-4. Implement T1, T3, T6 on the existing oxRNA3 umbrella data as a re-analysis (no new runs), with negative controls (T16).
+4. Implement T1, T3, T6 on the existing earlier umbrella data as a re-analysis (no new runs), with negative controls (T16).

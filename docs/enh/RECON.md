@@ -8,7 +8,6 @@ Paths are relative to `<WORK>/oxDNA/` unless absolute. Scratch on ringtail: `~/o
 
 1. **Existing machinery**: VMMC with umbrella sampling on bond-count / min-distance order parameters (CPU only); PT_VMMC temperature exchange (MPI, CPU only, **MPI is not installed on ringtail or locally**, so untested here); FFS_MD (CPU and CUDA mixed); metadynamics = grid-bias forces (`meta_*` external forces, CPU and CUDA for 1-D COM distance and coordination only) with the history update done in Python (oxpy); oxpy REMD example (temperature only). **There is no Hamiltonian (umbrella-window) exchange anywhere** and no OPES.
 2. **Silent failures that matter for our protocols** (details in section 2.3): (a) a *one-sided* `mutual_trap` is wrong in MC and VMMC (MEASURED: VMMC variance of the restrained distance 0.329 vs 0.0108 for the two-sided pair; free chain 1.53); (b) `COMForce` and all `meta_*` (LT) forces cannot be used in MC/VMMC (potential() is cached per step / is a per-particle share), READ; (c) `coordination_type = hb_cutoff` (default) hard-codes the oxDNA2 hydrogen-bond function, so it is wrong for RNA2/DNA3; use `switching_function` for RNA; (d) `extrapolate_hist` and the PT_VMMC exchange use oxDNA1 stacking constants for RNA/RNA2/DNA3 and the PT code never sets `_oxRNA_stacking` for `RNA`; (e) README key `pt_attempt_every` is not read, the code reads `pt_every`.
-3. **oxRNA3 patched engine (ringtail `native_v11`) is MC2 only**: no MD, no CUDA, no VMMC, no forces for the v1 terms; v1.1 lock is non-pairwise so VMMC cannot sample it. Master features that still work with it: MC2 `translation`/`rotation`/`oxrna3_state` moves, external forces through the per-particle `ext_potential` (with the one-sided caveat), observables, `FIRE`/`min` NOT (refused). It is built from an October-2026 oxDNA snapshot, not from master (90 differing paths vs master).
 4. **Builds**: master CPU build (no MPI, no Python) = 39 s wall on ringtail (`nice -n 19 make -j8`, load 10-40); binary `<RINGTAIL_HOME>/oxdna_enh_recon/build_cpu/bin/oxDNA` runs MD, MC, VMMC (DNA, DNA2), FFS_MD and VMMC umbrella (DNA, RNA, RNA2) smoke runs. **oxpy cannot be built on ringtail** (system Python 3.13 has no complete dev headers: `patchlevel.h` missing) and **no MPI compiler** exists there: oxpy-based drivers (metadynamics, OXPY_FFS, OXPY_REMD, exchange driver) and PT_VMMC need a build on sol/phx (module environment not verified in this lane) or a venv/conda with headers.
 5. **Gaps** (section 5): window exchange, FFS for RNA (engine support exists, no RNA test/driver), OPES and coordination x distance 2-D CV, MSM tooling, equilibrium diagnostics. Smallest changes are Python drivers plus two small C++ items (oxpy binding of `MutualTrap`, model-agnostic HB term in `meta_utils.cpp`).
 
@@ -50,7 +49,6 @@ RNA: `interaction_type = RNA2`, `use_average_seq = 0`, `seq_dep_file = rna_seque
 
 ### 1.3 MC2 (`MC_CPUBackend2`) and its VMMC move
 
-`sim_type = MC2` with `move_K = { type = translation|rotation|volume|molecule_volume|VMMC|shape|pivot|rotate_site ; ... prob = ... }` (`src/Backends/MCMoves/MoveFactory.cpp:31-39`, `MC_CPUBackend2.cpp`). The MC2 VMMC move (`MCMoves/VMMC.cpp`) is interaction-agnostic (needs `list_type = cells`) but has no umbrella/order-parameter machinery. This is the engine class that the oxRNA3 patch extends (section 3).
 
 ### 1.4 PT_VMMC (parallel tempering, MPI)
 
@@ -166,19 +164,7 @@ Existing CUDA builds are on ringtail (RTX 4080, one GPU; `nvcc` not on the defau
 * **S10. Unread input keys** are listed only in the log (`SimManager.cpp:41-47`), not as errors; unknown keys inside an external-force block are read by a separate parser, not verified whether they are reported.
 * **S11. `OXPY_REMD/remd.py`** reports wrong exchange rate per rank (`rates[j] = exchange[0]/...`), no velocity rescale at swap (fine for Langevin/Anderson-type thermostats, not for `no`/`bussi` MD).
 
-## 3. oxRNA3 patched engine vs master
-
-Binary tree: `ringtail:<RINGTAIL_HOME>/oxRNA3_work_20261117/native_v11/` (not a git repo; CMake cache: CPU, `DOUBLE=ON`, no MPI, no Python, no CUDA; binary `build/bin/oxDNA` of 2026-11-17, 2.9 MB).
-Patch source (READ ONLY): `<GITHUB>/oxRNA2/cpp/` = `oxrna3_state.patch` (v0, 571 lines), `oxrna3_v1.patch` (1364 lines), `oxrna3_v1_1.patch` (461 lines, the state lock), applied in this order (`docs/OXRNA3_V1_1_STATE_LOCK.md:211`); docs `docs/OXRNA3_V1_CPP.md`, `cpp/README.md`. The patches are `diff -ruN` against an oxDNA snapshot of **2026-10-12** (`oxrna3_v1.patch` header), not master.
-
-Files the patches add or change (from `+++` headers): new `Backends/MCMoves/MCOxRNA3State.{h,cpp}`, new `Interactions/OxRNA3V1.{h,cpp}`; modified `MCMoves/MCRot.cpp`, `MCTras.cpp`, `MoveFactory.cpp`, `Backends/SimBackend.cpp`, `src/CMakeLists.txt`, `Interactions/BaseInteraction.h` (three no-op hooks `nonadditive_prepare/delta/finish`), `RNAInteraction2.{h,cpp}`, `Particles/BaseParticle.{h,cpp}`, `RNANucleotide.{h,cpp}`.
-Measured `diff -rq master_src/src native_v11/src` (excluding pybind11): **90 differing paths**, most of which are version drift (master has `ANM*`, `NANM`, `SkewTrap`, edge lists, DRH CUDA, `CompressedFileHeader.h`, a changed `VMMC_CPUBackend`, `Histogram.cpp`, `ForceFactory.cpp`, LT meta files that the snapshot lacks or has in older form), not patch content. So the patched tree is an older oxDNA plus the oxRNA3 patch; forward-porting the three patches to master touches only the files listed above (HYPOTHESIS: they apply to master with small conflicts in `RNAInteraction2.*` and `MCRot/MCTras`; not tried).
-
-What the patch adds: per-nucleotide internal state (`oxrna3_p`, `oxrna3_c`, set in `BaseParticle`), backbone-site shift, one-body energy, state-dependent v3/v5, O2' site, noncanonical-pose wells, contacts with occupancy saturation (non-pairwise, exact incremental energy hooks), state lock (v1.1). Params file via `oxrna3_params_file` and `oxrna3_state_file`, `oxrna3_verify`.
-
-Compatibility with master features (from `docs/OXRNA3_V1_CPP.md:9-21,147-165` and `OXRNA3_V1_1_STATE_LOCK.md:20,138,165-171`, REPORTED; the `sim_type` refusal also visible in `oxrna3_v1.patch:1056-1058`):
-* works: `sim_type = MC2` with moves `translation`, `rotation`, `oxrna3_state` (the only moves allowed while wells or contacts are active, `oxrna3_v1.patch:1065-1075`); one-body external forces and symmetric mutual traps through `p->ext_potential` (the state move also adds `ext_potential`, `MCOxRNA3State.cpp` in `oxrna3_state.patch:~60-90`); observables and `potential_energy` split.
-* refused / cannot be combined: MD and CUDA (refuses `backend = CUDA`, `sim_type != MC2`), `FIRE`/`min`, VMMC and PT_VMMC (the v1 wells/contacts and the v1.1 lock are non-pairwise; VMMC builds clusters from pairwise energies and has no state moves), MC2 `VMMC` move with wells/contacts (error), `compute_energy_before = false`, junction weight `lam_cx`, ion terms. Hence **v1.1 cannot use VMMC**, umbrella `op_file` machinery (VMMC only), FFS_MD, metadynamics (MD-only) or REMD (oxpy MD). Window exchange or umbrella sampling for oxRNA3 would have to be implemented as MC2 moves/hooks (HYPOTHESIS, see 5-a).
+## 3. (removed: notes on an unreleased patched engine)
 
 ## 4. Build and test
 
@@ -195,8 +181,6 @@ Measured on ringtail (CPU only, no MPI, no Python, `nice -n 19 make -j8`, 2026-1
 | `<RINGTAIL_HOME>/odb/oxDNA/build/bin/oxDNA` | on | off | off | repo HEAD `75ae96f` (master, older), 2026-10-11 |
 | `<RINGTAIL_HOME>/diff4/build/bin/oxDNA` | on | off | off | source `<RINGTAIL_HOME>/diff4/oxsrc`, 2026-12-13 |
 | `<RINGTAIL_HOME>/cas9/ws49/build_*/bin/oxDNA` and `ws27/ws30/ws43` | on/off | off | off | cas9 workspaces, various commits |
-| `<RINGTAIL_HOME>/odb/oxr3e/oxDNA_v1/build/bin/oxDNA` | off | off | off | oxRNA3 v1 patch build |
-| `<RINGTAIL_HOME>/oxRNA3_work_20261117/native_v11/build/bin/oxDNA` | off | off | off | oxRNA3 v1.1 (MC2 only) |
 Local: `<STORAGE>/oxsubho_ws76/bin/oxDNA` (not inspected), `oxDNA4` clone untouched. No `oxpy` import works locally or on ringtail (`python3 -c "import oxpy"` fails on both). Only `oxDNA_analysis_tools` 2.4.2 is installed on ringtail (`~/.local/lib/python3.12`), version differs from the master `analysis/` tree (not compared).
 oxpy build attempts on ringtail (`-DPython=ON`): CMake `FindPython` fails (`patchlevel.h` not readable under `/usr/include/python3.13`, no `libpython3.13.so` link): MEASURED failure; workarounds not tried (venv/conda with headers, or build on sol/phx).
 
@@ -216,7 +200,6 @@ For each: what exists, minimal change, test (with a negative control, per COMMON
 
 **(a) In-dynamics restrained umbrella sampling with window exchange along structure-derived coordinates.**
 Exists: independent windows with MBAR/WHAM (`ipy_oxdna/umbrella`, `pymbar_analysis.py`, `wham_analysis.py`), VMMC weights-based sampling, temperature exchange only (1.4, 1.10). No window exchange in MD or MC. Coordinates available as restraints: distance (`mutual_trap`, `com`, `meta_com_trap`), `meta_coordination` pair-count (CPU+CUDA), via the grid forces any smooth function of the CV (1-D grids, a quadratic `potential_grid` gives a harmonic window).
-Smallest change (HYPOTHESIS): (i) new oxpy driver `examples/OXPY_UMBREX/umbrella_rex.py` modelled on `OXPY_REMD/remd.py`: each rank owns one window; after `manager.run(n)` neighbour ranks exchange **parameters** (new `stiff`/`pos0` or `potential_grid`), not configurations, accepting with `min(1, exp(-beta[U_i(x_j)+U_j(x_i)-U_i(x_i)-U_j(x_j)]))`, with CV values `s_i, s_j` read from an observable and the restraint energy evaluated analytically (harmonic) or from the grid; parameter pushes work on CUDA because `run()` triggers `apply_changes_to_simulation_data` (MD_CUDABackend.cu:314,708); (ii) bind `MutualTrap` (`r0`, `ref_particle`, `rate`) in `src/oxpy/bindings_includes/Forces/MutualTrap.h` + `bindings.cpp` registration, exposing `MutualTrap::_r0` (`MutualTrap.h:20`) and `_p_ptr` for plain distance windows; (iii) for MC (RNA oxRNA3 MC2 engine) add a Hamiltonian-exchange variant of `PT_VMMC_CPUBackend::sim_step` (`:372-380`): extend the existing `exp((b1-b2)...)` ext-energy factor to per-replica external-force files (needs MPI).
 Tests: 1-D toy with analytic PMF (two non-interacting particles + grid or `lowdim_trap`; stationary p(x) known), exchange acceptance symmetric under swap; negative control: wrong acceptance rule (sign flip) must distort the occupancy of windows beyond the error; detailed-balance check by counting i->j and j->i swaps; cross-check with independent windows + MBAR.
 
 **(b) FFS for RNA hairpin/kissing-loop folding.**
@@ -255,5 +238,4 @@ Smallest change: `diagnostics.py` (numpy/scipy only): integrated autocorrelation
 * Use `<RINGTAIL_HOME>/oxdna_enh_recon/build_cpu/bin/oxDNA` (master, double, CPU) for CPU runs; do not rebuild for CPU-only lanes. oxpy- and MPI-dependent lanes need a build elsewhere first (sol/phx modules not verified; on sol/phx remember the compute-node-only rule).
 * Any restraint on two particles in MC/VMMC must be a symmetric `mutual_trap` pair (two entries); never `com`/`meta_*` in MC/VMMC; verify with the B5 variance test before using a new restraint.
 * For RNA CVs use `switching_function` coordination or distance CVs; do not use `hb_cutoff` with RNA2/DNA3 until the model-agnostic HB route (5-c) exists; do not use `extrapolate_hist` or PT_VMMC for RNA/DNA3 without a check of the stacking constants.
-* oxRNA3 v1/v1.1 sampling = MC2 only, so umbrella or exchange designs for oxRNA3 must be implemented in MC2 (own moves or a driver over single-run MC2 chunks).
 * Cleanup state: ringtail `~/oxdna_enh_recon/` holds `master_src/` (80 MB), `build_cpu/`, `smoke/`, `traptest/` (small); nothing running; no job started on sol/phx/goldfinch.

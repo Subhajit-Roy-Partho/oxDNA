@@ -94,7 +94,7 @@ Author lists and years for L01 to L41 are from Crossref (first and last family n
 | S2 | <WORK>/oxDNA/docs/source/ffs.md | partial (first 3500 of 7935 chars) | oxDNA FFS doc |
 | S3 | <WORK>/oxDNA/src/Backends/VMMC_CPUBackend.cpp (and PT_VMMC_CPUBackend.h, FFS_MD_CPUBackend.cpp listing, src/Forces/Metadynamics/) | grep plus line reads | engine support, see section 4.4 |
 | S4 | <WORK>/oxDNA/LICENSE | first 3 lines | GNU GPL v3 |
-| R1 | <REVIEWS>/R1_umbrella/REPORT.md | grep excerpts | local review of the failed oxRNA3 umbrella run (context, not literature) |
+| R1 | <REVIEWS>/R1_umbrella/REPORT.md | grep excerpts | local review of the earlier failed umbrella run (context, not literature) |
 
 ## 3. Per-source notes
 
