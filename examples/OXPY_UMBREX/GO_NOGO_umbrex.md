@@ -24,7 +24,7 @@ is not waived: the rung is reported "not run" or "inconclusive" with the cause.
 
 Rung order: G1-G2 (done) -> G3-G6 -> L0b (G7) -> L1a -> L1b (G9) -> L2 (G9, G10, G12) -> L3. A rung is started only after the previous rung's gates are evaluated and reported; a failed L0b or L1a stops the ladder and the cause is searched in the method (rule, binding, restart) before any RNA data are produced.
 
-Not part of this lane and therefore not claimed: committor test of r (E7), oxRNA3, MC/VMMC window exchange (PT_VMMC extension, RECON 5(a)(iii): needs MPI, not built here).
+Not part of this lane and therefore not claimed: committor test of r (E7), other engines, MC/VMMC window exchange (PT_VMMC extension, RECON 5(a)(iii): needs MPI, not built here).
 
 ## C++ production tool (owner instruction 2026-12-28, COMMON.md section 8)
 
