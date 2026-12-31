@@ -220,3 +220,10 @@ sampler and the john/dt-0.005 MD reference is suspect, not proven wrong.
 Test fixed now (not covered by the A-R5 rule): the 70 C MD reference is repeated once with thermostat = langevin,
 dt = 0.003, 4 folded and 4 unfolded starts, 5 h wall each, and judged by A-R2 item 4 (2 combined SE against the
 umbrella value -0.179, thr 4). The john result stays on record. No further MD reruns in this round.
+
+## A-R7 (2026-12-30): A-R3b ADOPTED by the project owner
+Disclosure: adopted AFTER the round-2 data and both verdicts had been read, so this is not a pre-registered test.
+From now on the hairpin reference is that of A-R3b (SantaLucia-Hicks, primer3, 69.8 C; observable P(n >= 4) = 1/2).
+B3 under A-R3b: 69.2 C, PASS. B3 under the pre-registered E9 (ViennaRNA, P(n = 6) = 1/2): about 65.3 C against about
+54.8 C, FAIL; that result stays on record. Adoption changes only the E9 reference: gate E1 still fails at 73 C.
+An independent check on new sequences with references fixed in advance is a separate hairpin panel.

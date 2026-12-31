@@ -92,3 +92,7 @@ protocol amendments A-S3/A-S4. Running pre-production/production at the end of t
   70 C (0.7 SE).
 * RNA2 production (S3, S4): still NO-GO. The pre-registered E9 is not passed for B3 and not all E gates pass; it needs
   the lead's decision on A-R3b.
+
+## 2026-12-30 (later): owner decision
+A-R3b adopted (A-R7 in PROTOCOL_vmmc.md). B3 E9: PASS under the adopted reference, FAIL under the pre-registered one.
+E1 at 73 C still fails, so not all E gates pass; RNA2 production has not been started.
