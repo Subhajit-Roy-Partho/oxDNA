@@ -1,4 +1,4 @@
-"""Replay of the R1 oxRNA3 umbrella data (12 sets) through the diagnostics and the gate evaluator.
+"""Replay of the R1 earlier-run umbrella data (12 sets) through the diagnostics and the gate evaluator.
 
 Expectations were written in PROTOCOL_diag.md section 4 before the replay was run.  Needs the R1 data
 (see replay.py); skipped when they are absent."""

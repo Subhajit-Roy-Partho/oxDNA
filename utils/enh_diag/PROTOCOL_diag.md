@@ -135,7 +135,7 @@ mismatch is reported, not tuned away.
 Double well `V(x) = V0 (x^2 - 1)^2` (kT = 1, default V0 = 6, overdamped diffusion constant D = 1), exact `p(x)` by
 quadrature, exact mean first-passage time and exact FFS-type rate (last-visited-A definition) by quadrature, Kramers
 rate `sqrt(V''(a)|V''(b)|)/(2 pi gamma) exp(-dV/kT)` as a sanity value (not an equality), samplers: per-move biased
-Metropolis, block accept/reject filter on the UNBIASED kernel (the failed oxRNA3 design), window exchange sampler with
+Metropolis, block accept/reject filter on the UNBIASED kernel (the failed earlier design), window exchange sampler with
 selectable swap rule (`correct`, `always`, `sign_flip`, `no_cross_terms`), FFS interface sampler, finite Markov chain
 generator with known T (reversible birth-death, and a hidden-state lumped non-Markov chain for the CK negative control).
 All generators take explicit seeds and are deterministic.

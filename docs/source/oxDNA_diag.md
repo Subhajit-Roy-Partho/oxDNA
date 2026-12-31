@@ -130,7 +130,7 @@ numbers", never as a free energy.
 On 32 independent, correct, stationary toy runs the pre-registered thresholds pass 3 % of the sets (E2, the half-drift test
 with a one-sigma cut applied to every window, is the main cause; E1 and E4 add a few percent through multiplicity). The
 proposed `calibrated_thresholds = true` (E1 z <= 3, E2 z <= 3, E3 and E4 fractions of 0.8) pass 97 % of the same sets while
-every negative control and the failed oxRNA3 umbrella data still fail. Which set to use is a decision for the project owner;
+every negative control and the failed earlier umbrella data still fail. Which set to use is a decision for the project owner;
 see `utils/enh_diag/PROTOCOL_diag.md`, amendment A4.
 
 ## Example
@@ -157,7 +157,7 @@ The tool is a port of the Python reference implementation `utils/enh_diag` (nump
 `make test_diag` checks, with the tolerances stated in `test/Diag/test_diag.cpp`, that the C++ results equal the Python results
 on the same data (autocorrelation, Chodera, block averaging, R-hat, WHAM, MBAR, overlap, exchange diagnostics, detailed balance,
 Chapman-Kolmogorov, committor tests to 1e-6 or better) and that every negative control still fires. `test/Diag/compare_python.py`
-compares the full JSON of an `umbrella` run with the Python gate evaluation; on the twelve failed oxRNA3 umbrella sets of the
+compares the full JSON of an `umbrella` run with the Python gate evaluation; on the twelve failed earlier umbrella sets of the
 review all 264 comparisons agree. Random numbers differ from numpy's, so the bootstrap interval is compared loosely and toy
 generators are compared statistically.
 
@@ -166,7 +166,7 @@ Measured speed (same machine, one Python process versus `oxDNA_diag`, 200 bootst
 
 | data set (4 sets x windows x blocks) | Python (1 process) | `oxDNA_diag` 1 thread | 2 threads | 4 threads | speed-up over Python (1 / 4 threads) |
 |---|---|---|---|---|---|
-| failed oxRNA3 umbrella, 1KIS stock (4 x 11 x 40,000) | 38.6 s | 10.2 s | 6.5 s | 3.9 s | 3.8 x / 10.0 x |
+| failed earlier umbrella, 1KIS stock (4 x 11 x 40,000) | 38.6 s | 10.2 s | 6.5 s | 3.9 s | 3.8 x / 10.0 x |
 | 1KIS v1.1 (4 x 11 x 40,000) | 40.2 s | 10.5 s | 7.3 s | 3.9 s | 3.8 x / 10.3 x |
 | 1L2X v1.1 (4 x 8 x 40,000) | 33.3 s | 9.9 s | 4.7 s | 3.0 s | 3.4 x / 10.9 x |
 | synthetic double well (4 x 16 x 100,000, 150 MB of logs) | 229 s | 27.1 s | 18.4 s | 9.1 s | 8.4 x / 25 x |

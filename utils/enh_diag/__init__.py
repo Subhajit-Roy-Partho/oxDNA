@@ -10,7 +10,7 @@ numpy/scipy only.  Pre-registered thresholds and conventions: PROTOCOL_diag.md (
     gates        evaluate_gates(): E1-E9 pass/fail from a results dict
     assess       raw umbrella-exchange logs -> results dict -> verdicts
     toy          system B8: double well with analytic answers, samplers, FFS, Markov chains
-    replay       loader and runner for the R1 oxRNA3 umbrella data (regression)
+    replay       loader and runner for the R1 earlier-run umbrella data (regression)
 
 Import:  sys.path.insert(0, '<repo>/utils'); import enh_diag
 

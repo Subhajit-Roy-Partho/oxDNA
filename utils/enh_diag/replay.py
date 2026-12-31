@@ -1,4 +1,4 @@
-"""Replay of the R1 oxRNA3 umbrella data (12 sets, MC2 engine, block-filter design) through the gate evaluator.
+"""Replay of the R1 earlier-run umbrella data (12 sets, MC2 engine, block-filter design) through the gate evaluator.
 
 The data are NOT part of the repository: default location <REVIEWS>/R1_umbrella/work
 (override with the environment variable ENH_DIAG_R1_DIR).  Log format per line: {"block", "assign", "q"}.

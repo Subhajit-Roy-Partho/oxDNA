@@ -4,7 +4,7 @@
  *
  * DoubleWell: V(x) = v0 (x^2 - 1)^2 in units of kT, overdamped diffusion constant D, with exact quantities
  * (equilibrium p(x), mean first-passage time, committor) by quadrature; per-move biased Metropolis windows, the block
- * accept/reject filter on the UNBIASED kernel (the design that failed on oxRNA3) and a window-exchange sampler with
+ * accept/reject filter on the UNBIASED kernel (the design that failed in an earlier run) and a window-exchange sampler with
  * selectable (also deliberately wrong) swap rules; reversible Markov chains with known transition matrix and a hidden-state
  * lumped chain that is not Markov.  All generators take an explicit seed (std::mt19937_64) and are deterministic; the
  * random streams differ from numpy's, so comparisons with the Python reference are statistical, never bit-wise.

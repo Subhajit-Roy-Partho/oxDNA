@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert the R1 oxRNA3 umbrella logs (umbrella_log.jsonl) to the text exchange-log format read by oxDNA_diag and write
+"""Convert the R1 earlier-run umbrella logs (umbrella_log.jsonl) to the text exchange-log format read by oxDNA_diag and write
 one input file per cell.  Usage: convert_r1.py R1_work_dir out_dir
 
 Exchange-log format: '# parity_start = 0' then one line per block: block x_0 .. x_{K-1} a_0 .. a_{K-1}."""

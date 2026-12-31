@@ -5,7 +5,7 @@ Everything is deterministic given its seed.  PROTOCOL_diag.md section 5.
 
   DoubleWell          exact p(x), mean first-passage time, Kramers rate, exact FFS-type rate and interface probabilities
   metropolis_window   per-move biased Metropolis (the VMMC-style design: the bias acts on every move)
-  block_filter_window block accept/reject filter on the UNBIASED kernel (the failed oxRNA3 design)
+  block_filter_window block accept/reject filter on the UNBIASED kernel (the failed earlier design)
   window_exchange     window-exchange sampler with selectable swap rule (correct or deliberately wrong)
   langevin            overdamped Langevin (Euler-Maruyama), many walkers in parallel
   ffs                 forward-flux sampling on the double well
@@ -143,7 +143,7 @@ def block_filter_window(well, center, kappa, x0, n_blocks, steps_per_block, seed
     """Block accept/reject filter: run a block of the UNBIASED kernel, accept its end state with min(1, W(y)/W(x)).
 
     Exact for the biased distribution (the unbiased kernel is reversible for it) but the bias never pushes: this is the
-    design that failed on oxRNA3.  Returns x[b, chain]; also reports the block acceptance."""
+    design that failed in an earlier run.  Returns x[b, chain]; also reports the block acceptance."""
     rng = np.random.default_rng(seed)
     x = np.full(n_chains, float(x0))
     out = np.empty((n_blocks, n_chains))

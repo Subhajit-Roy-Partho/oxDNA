@@ -120,7 +120,7 @@ def test_block_filter_does_not_cross_the_barrier_per_move_does():
 
 
 def test_block_filter_exchange_has_label_space_trips_but_no_coordinate_trips():
-    """The failure signature of the old oxRNA3 design: replicas travel through window labels, never through the coordinate."""
+    """The failure signature of the old earlier-run design: replicas travel through window labels, never through the coordinate."""
     well = toy.DoubleWell(v0=10.0)
     centers = np.arange(-1.6, 1.601, 0.4)
     log, _ = toy.window_exchange(well, centers, 12.0, 1500, 100, seed=2, kernel="block_filter", swap_rule="always")
